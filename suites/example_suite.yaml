@@ -1,0 +1,49 @@
+suite:
+  name: "Example Retrieval Test"
+  description: "Starter suite demonstrating all 4 test types. Customize the queries and expected items for your own M365 data."
+  window:
+    since: "March 09, 2026"
+
+ground_truth_mode: "auto"
+
+superset_queries:
+  - id: sup_teams
+    category: teams
+    question: "Show me all my Teams conversations since {since}. Include sender name and what was discussed."
+
+  - id: sup_email
+    category: email
+    question: "Show me ALL my emails since {since}. Include sender, subject, date."
+
+test_cases:
+  # Recall test: did it find messages from a specific person?
+  # Replace "Alex" with someone you know sent you messages in this window.
+  - id: recall_specific_sender
+    type: recall
+    category: teams
+    question: "Show me messages from Alex since {since}"
+    expected_items:
+      - sender: "Alex Smith"
+        summary_contains: "project update"
+        link: ""
+    superset_ref: sup_teams
+
+  # Precision test: broad query, check for hallucinations
+  - id: precision_broad_tasks
+    type: precision
+    category: email
+    question: "What tasks do I have from my emails since {since}?"
+    superset_ref: sup_email
+
+  # Consistency test: same query run twice, results should match
+  - id: consistency_calendar
+    type: consistency
+    category: calendar
+    question: "What meetings did I have since {since}?"
+    runs: 2
+
+  # Empty test: query that should return nothing
+  - id: empty_fake_sender
+    type: empty
+    category: email
+    question: "Show me emails from nonexistent-xyz-12345@contoso.com since {since}"

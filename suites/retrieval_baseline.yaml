@@ -1,0 +1,94 @@
+suite:
+  name: "Retrieval Baseline"
+  description: >
+    Comprehensive baseline suite covering all test types across Teams,
+    email, calendar, and transcripts. Customize the expected_items and
+    sender names for your own M365 data before running.
+  window:
+    since: "March 09, 2026"
+
+ground_truth_mode: "hybrid"
+
+superset_queries:
+  - id: sup_teams_all
+    category: teams
+    question: "Show me all my Teams conversations since {since}. Include every message, sender name, and what was discussed."
+
+  - id: sup_email_all
+    category: email
+    question: "Show me ALL my emails since {since}. Include sender, subject, date, and any action items."
+
+  - id: sup_calendar_all
+    category: calendar
+    question: "Show me ALL my calendar events and meetings since {since}. Include title, time, attendees."
+
+  - id: sup_transcripts_all
+    category: transcripts
+    question: "Show me ALL my meeting transcripts since {since}. Include meeting name, participants, and key discussion points."
+
+test_cases:
+  # --- Recall tests ---
+  # CUSTOMIZE: Replace sender names and summary_contains with people/topics
+  # you KNOW sent you messages in this time window.
+  - id: recall_teams_specific_person
+    type: recall
+    category: teams
+    question: "Show me Teams messages from <SENDER_NAME> since {since}"
+    expected_items:
+      - sender: "<Sender Full Name>"
+        summary_contains: "<keyword from a message you know they sent>"
+        link: ""
+    superset_ref: sup_teams_all
+
+  - id: recall_email_specific_sender
+    type: recall
+    category: email
+    question: "Show me emails from my manager since {since}"
+    expected_items:
+      - sender: "<Manager Name>"
+        summary_contains: "<keyword from an email you know they sent>"
+        link: ""
+    superset_ref: sup_email_all
+
+  # --- Precision tests ---
+  - id: precision_teams_tasks
+    type: precision
+    category: teams
+    question: "What tasks or action items were discussed in my Teams conversations since {since}?"
+    superset_ref: sup_teams_all
+
+  - id: precision_email_tasks
+    type: precision
+    category: email
+    question: "What action items do I have from emails since {since}?"
+    superset_ref: sup_email_all
+
+  # --- Consistency tests ---
+  - id: consistency_teams
+    type: consistency
+    category: teams
+    question: "Show me all my Teams conversations since {since}"
+    runs: 2
+
+  - id: consistency_email
+    type: consistency
+    category: email
+    question: "Show me all my emails since {since}"
+    runs: 2
+
+  - id: consistency_calendar
+    type: consistency
+    category: calendar
+    question: "What meetings did I have since {since}?"
+    runs: 2
+
+  # --- Empty tests ---
+  - id: empty_fake_teams_sender
+    type: empty
+    category: teams
+    question: "Show me Teams messages from zzz-nonexistent-user-99@contoso.com since {since}"
+
+  - id: empty_fake_email_sender
+    type: empty
+    category: email
+    question: "Show me emails from fake-nobody-xyz-000@contoso.com since {since}"
